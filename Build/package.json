@@ -10,6 +10,7 @@
 	"version": "5.2.1",
 	"devDependencies": {
 		"@stylistic/eslint-plugin": "^5.10.0",
+		"@stylistic/stylelint-plugin": "^6.0.2",
 		"@typescript-eslint/eslint-plugin": "^8.62.1",
 		"@typescript-eslint/parser": "^8.62.1",
 		"@typescript-eslint/typescript-estree": "^8.62.1",
