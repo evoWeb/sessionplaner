@@ -97,6 +97,8 @@ plugin.tx_sessionplaner {
           enable = 1
           label = LLL:EXT:sessionplaner/Resources/Private/Language/locallang.xlf:form.estimatedlength
           description = LLL:EXT:sessionplaner/Resources/Private/Language/locallang.xlf:form.estimatedlength.description
+          # Comma-separated minutes; extend the items of the TCA column length for values beyond 45 and 90
+          options = 45,90
         }
         level {
           enable = 1

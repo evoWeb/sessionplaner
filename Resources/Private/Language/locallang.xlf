@@ -257,6 +257,9 @@
       <trans-unit id="form.estimatedlength.description">
         <source>If you have a special topic or workshop we will validate an extension to 90 minutes</source>
       </trans-unit>
+      <trans-unit id="form.estimatedlength.option">
+        <source>%d Minutes</source>
+      </trans-unit>
       <trans-unit id="form.requesttype">
         <source>Request type</source>
       </trans-unit>

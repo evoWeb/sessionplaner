@@ -40,6 +40,11 @@ use TYPO3\CMS\Form\Domain\Model\FormElements\Section;
 #[Autoconfigure(public: true)]
 class SuggestFormFactory extends AbstractFormFactory
 {
+    /**
+     * The lengths the form offered before they became configurable.
+     */
+    protected const DEFAULT_LENGTH_OPTIONS = [45, 90];
+
     public function __construct(
         protected ConfigurationManagerInterface $configurationManager,
         protected ConfigurationService $formConfigurationService,
@@ -418,11 +423,24 @@ class SuggestFormFactory extends AbstractFormFactory
             $lengthField = $section->createElement('length', 'SingleSelect');
             $lengthField->setLabel($this->getLocalizedLabel($settings['label']));
             $lengthField->setProperty('elementDescription', $this->getLocalizedLabel($settings['description']));
-            $lengthField->setProperty('options', [
-                '45' => '45 Minutes',
-                '90' => '90 Minutes',
-            ]);
+            $lengthField->setProperty('options', $this->getLengthOptions((string)($settings['options'] ?? '')));
         }
+    }
+
+    /**
+     * @return array<int, string> Minutes as value, the localized label as text
+     */
+    protected function getLengthOptions(string $minutesList): array
+    {
+        $options = [];
+        foreach (GeneralUtility::intExplode(',', $minutesList, true) ?: self::DEFAULT_LENGTH_OPTIONS as $minutes) {
+            $options[$minutes] = LocalizationUtility::translate(
+                'LLL:EXT:sessionplaner/Resources/Private/Language/locallang.xlf:form.estimatedlength.option',
+                null,
+                [$minutes]
+            ) ?? $minutes . ' Minutes';
+        }
+        return $options;
     }
 
     /**

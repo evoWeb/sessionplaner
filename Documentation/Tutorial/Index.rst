@@ -45,4 +45,48 @@ TypoScript is only needed to override the templates, partials or layouts. These 
 
 There is one exemption from this and that is the "Suggest Sessions" plugin. The form for that is configured
 within the `plugin.tx_sessionplaner.settings.suggest` key. Take a deeper look into
-Configuration/TypoScript/setup.typoscript
+Configuration/Sets/Sessionplaner/setup.typoscript
+
+Session lengths
+---------------
+
+The form offers 45 and 90 minutes. Set other lengths as comma-separated minutes:
+
+..  code-block:: typoscript
+
+    plugin.tx_sessionplaner.settings.suggest.fields.length.options = 15,30,45
+
+The backend offers the lengths the TCA column `length` of
+`tx_sessionplaner_domain_model_session` lists, so add an item there for every
+length beyond 45 and 90.
+
+Storing fields of your own
+--------------------------
+
+Fields your project adds to the form, for example in a listener to the EXT:form
+event `AfterFormIsBuiltEvent`, reach the session and the speaker through the
+event `\Evoweb\Sessionplaner\Event\BeforeSuggestionIsPersistedEvent`. The
+form dispatches it after it built both and before it persists them:
+
+..  code-block:: php
+
+    use Evoweb\Sessionplaner\Event\BeforeSuggestionIsPersistedEvent;
+    use TYPO3\CMS\Core\Attribute\AsEventListener;
+
+    final class StoreSpeakerCompany
+    {
+        #[AsEventListener]
+        public function __invoke(BeforeSuggestionIsPersistedEvent $event): void
+        {
+            if ($event->speaker->_isNew()) {
+                $event->speaker->setCompany((string)($event->formValues['company'] ?? ''));
+            }
+        }
+    }
+
+The speaker is an existing record when one with the submitted email address
+exists. Anybody who knows that address can submit, so decide in the listener
+whether a submission may change such a record.
+
+Session and speaker are created with `GeneralUtility::makeInstance()`, so a
+class override of either model applies to suggestions too.
