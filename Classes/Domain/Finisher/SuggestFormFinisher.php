@@ -16,6 +16,8 @@ use Evoweb\Sessionplaner\Domain\Model\Speaker;
 use Evoweb\Sessionplaner\Domain\Repository\SessionRepository;
 use Evoweb\Sessionplaner\Domain\Repository\SpeakerRepository;
 use Evoweb\Sessionplaner\Domain\Repository\TagRepository;
+use Evoweb\Sessionplaner\Event\BeforeSuggestionIsPersistedEvent;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
@@ -25,6 +27,8 @@ use TYPO3\CMS\Form\Domain\Finishers\AbstractFinisher;
 #[Autoconfigure(public: true)]
 class SuggestFormFinisher extends AbstractFinisher
 {
+    protected EventDispatcherInterface $eventDispatcher;
+
     public function __construct(
         protected readonly ConfigurationManagerInterface $configurationManager,
         protected readonly SpeakerRepository $speakerRepository,
@@ -32,6 +36,14 @@ class SuggestFormFinisher extends AbstractFinisher
         protected readonly TagRepository $tagRepository,
         protected readonly PersistenceManagerInterface $persistenceManager,
     ) {}
+
+    /**
+     * A method rather than a constructor argument, so classes that extend the finisher keep their constructor.
+     */
+    public function injectEventDispatcher(EventDispatcherInterface $eventDispatcher): void
+    {
+        $this->eventDispatcher = $eventDispatcher;
+    }
 
     protected function executeInternal(): null
     {
@@ -72,7 +84,7 @@ class SuggestFormFinisher extends AbstractFinisher
      */
     public function createSession(int $storagePid, array $data): Session
     {
-        $session = new Session();
+        $session = GeneralUtility::makeInstance(Session::class);
         $session->setPid($storagePid);
         $session->setHidden(true);
         $session->setSuggestion(true);
@@ -112,6 +124,8 @@ class SuggestFormFinisher extends AbstractFinisher
         $speaker = $this->getSpeaker($data, $storagePid);
         $session->addSpeaker($speaker);
 
+        $this->eventDispatcher->dispatch(new BeforeSuggestionIsPersistedEvent($session, $speaker, $data));
+
         return $session;
     }
 
@@ -124,7 +138,7 @@ class SuggestFormFinisher extends AbstractFinisher
         $speaker = $this->speakerRepository
             ->findOneByEmailIncludeHidden(is_string($data['email']) ? $data['email'] : '');
         if ($speaker === null) {
-            $speaker = new Speaker();
+            $speaker = GeneralUtility::makeInstance(Speaker::class);
             $speaker->setPid($storagePid);
             $speaker->setName((string)($data['fullname'] ?? ''));
             $speaker->setEmail((string)($data['email'] ?? ''));
