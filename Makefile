@@ -41,7 +41,7 @@ cgl: ##@ Coding guideline check with
 .PHONY: functional
 functional: ##@ Run the functional test suite
 	echo "Functional tests started"
-	Build/Scripts/runTests.sh -p ${PHP_VERSION} -d sqlite -s functional
+	Build/Scripts/runTests.sh -p ${PHP_VERSION} -d sqlite -s functional Tests/Functional
 	echo "Functional tests finished"
 
 ##@ Release
