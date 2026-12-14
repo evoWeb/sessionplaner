@@ -89,4 +89,16 @@ exists. Anybody who knows that address can submit, so decide in the listener
 whether a submission may change such a record.
 
 Session and speaker are created with `GeneralUtility::makeInstance()`, so a
-class override of either model applies to suggestions too.
+class override of either model applies to suggestions too. Extbase stores an
+object in the table of its own class, though: map the override to the
+sessionplaner table in the project's
+`Configuration/Extbase/Persistence/Classes.php`, or it is written to a table
+named after the override.
+
+.. code-block:: php
+
+    return [
+        \Vendor\Project\Domain\Model\Speaker::class => [
+            'tableName' => 'tx_sessionplaner_domain_model_speaker',
+        ],
+    ];

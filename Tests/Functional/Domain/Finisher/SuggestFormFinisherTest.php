@@ -105,6 +105,22 @@ final class SuggestFormFinisherTest extends FunctionalTestCase
         self::assertInstanceOf(ExtendedSpeaker::class, $session->getSpeakers()->current());
     }
 
+    #[Test]
+    public function createSessionWorksWithoutAnInjectedEventDispatcher(): void
+    {
+        $finisher = new SuggestFormFinisher(
+            $this->createMock(ConfigurationManagerInterface::class),
+            $this->createMock(SpeakerRepository::class),
+            $this->createMock(SessionRepository::class),
+            $this->createMock(TagRepository::class),
+            $this->createMock(PersistenceManagerInterface::class),
+        );
+
+        $session = $finisher->createSession(1, self::FORM_VALUES);
+
+        self::assertSame('Build together', $session->getTopic());
+    }
+
     /**
      * @param ?callable(BeforeSuggestionIsPersistedEvent): void $listener
      */

@@ -23,6 +23,9 @@ use Evoweb\Sessionplaner\Domain\Model\Speaker;
  * existing record when one with the submitted email address was found, which
  * Speaker::_isNew() tells apart; whether a submission may change such a record
  * is the listener's decision.
+ *
+ * It is dispatched in SuggestFormFinisher::createSession(): a subclass that
+ * overrides that method without calling the parent has to dispatch it itself.
  */
 final readonly class BeforeSuggestionIsPersistedEvent
 {

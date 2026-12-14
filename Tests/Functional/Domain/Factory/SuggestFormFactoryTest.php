@@ -34,6 +34,8 @@ final class SuggestFormFactoryTest extends FunctionalTestCase
             'configured minutes' => ['15,30,45', [15 => '15 Minutes', 30 => '30 Minutes', 45 => '45 Minutes']],
             'blanks around the commas' => [' 15 , 30 ', [15 => '15 Minutes', 30 => '30 Minutes']],
             'nothing configured keeps the former lengths' => ['', [45 => '45 Minutes', 90 => '90 Minutes']],
+            'entries that are no number are dropped' => ['abc,30,0', [30 => '30 Minutes']],
+            'only invalid entries keep the former lengths' => ['abc', [45 => '45 Minutes', 90 => '90 Minutes']],
         ];
     }
 

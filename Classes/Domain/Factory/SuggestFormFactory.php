@@ -433,7 +433,9 @@ class SuggestFormFactory extends AbstractFormFactory
     protected function getLengthOptions(string $minutesList): array
     {
         $options = [];
-        foreach (GeneralUtility::intExplode(',', $minutesList, true) ?: self::DEFAULT_LENGTH_OPTIONS as $minutes) {
+        // intExplode() turns entries that are no number into 0: they are dropped, not offered as "0 Minutes".
+        $configured = array_filter(GeneralUtility::intExplode(',', $minutesList, true), static fn(int $minutes): bool => $minutes > 0);
+        foreach ($configured ?: self::DEFAULT_LENGTH_OPTIONS as $minutes) {
             $options[$minutes] = LocalizationUtility::translate(
                 'LLL:EXT:sessionplaner/Resources/Private/Language/locallang.xlf:form.estimatedlength.option',
                 null,
