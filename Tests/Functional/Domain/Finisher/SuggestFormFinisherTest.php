@@ -33,6 +33,7 @@ final class SuggestFormFinisherTest extends FunctionalTestCase
         'title' => 'Build together',
         'description' => 'A talk about contributing.',
         'length' => '30',
+        'session_type' => '2',
         'company' => 'Example Inc.',
     ];
 
@@ -62,6 +63,14 @@ final class SuggestFormFinisherTest extends FunctionalTestCase
         self::assertTrue($session->getSpeakers()->contains($event->speaker));
         self::assertSame('jane@example.org', $event->speaker->getEmail());
         self::assertSame(self::FORM_VALUES, $event->formValues);
+    }
+
+    #[Test]
+    public function createSessionTakesTheSessionTypeFromTheForm(): void
+    {
+        $session = $this->createFinisher(null)->createSession(1, self::FORM_VALUES);
+
+        self::assertSame(2, $session->getType());
     }
 
     #[Test]
