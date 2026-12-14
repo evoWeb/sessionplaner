@@ -237,8 +237,10 @@ class SuggestFormFactory extends AbstractFormFactory
     private function addTypeField(Section $section, array $settings): void
     {
         if ((bool)($settings['enable'] ?? false) === true) {
+            // Not "type": Fluid reads the value back through FormRuntime::getType(), so the
+            // choice would be lost whenever the form comes back with a validation error.
             /** @var GenericFormElement $typeField */
-            $typeField = $section->createElement('type', 'SingleSelect');
+            $typeField = $section->createElement('session_type', 'SingleSelect');
             $typeField->setLabel($this->getLocalizedLabel($settings['label']));
             $typeField->setProperty(
                 'elementDescription',

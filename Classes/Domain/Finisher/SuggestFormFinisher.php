@@ -106,8 +106,8 @@ class SuggestFormFinisher extends AbstractFinisher
             $session->setRequesttype((int)$data['requesttype']);
         }
 
-        if (($data['type'] ?? '') !== '') {
-            $session->setType((int)$data['type']);
+        if (($data['session_type'] ?? '') !== '') {
+            $session->setType((int)$data['session_type']);
         }
 
         if (($data['length'] ?? '') !== '') {
