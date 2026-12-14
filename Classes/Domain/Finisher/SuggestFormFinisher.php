@@ -27,7 +27,7 @@ use TYPO3\CMS\Form\Domain\Finishers\AbstractFinisher;
 #[Autoconfigure(public: true)]
 class SuggestFormFinisher extends AbstractFinisher
 {
-    protected EventDispatcherInterface $eventDispatcher;
+    protected ?EventDispatcherInterface $eventDispatcher = null;
 
     public function __construct(
         protected readonly ConfigurationManagerInterface $configurationManager,
@@ -43,6 +43,14 @@ class SuggestFormFinisher extends AbstractFinisher
     public function injectEventDispatcher(EventDispatcherInterface $eventDispatcher): void
     {
         $this->eventDispatcher = $eventDispatcher;
+    }
+
+    /**
+     * Falls back to the container's dispatcher when the finisher was not built by it, e.g. created with new.
+     */
+    protected function getEventDispatcher(): EventDispatcherInterface
+    {
+        return $this->eventDispatcher ??= GeneralUtility::makeInstance(EventDispatcherInterface::class);
     }
 
     protected function executeInternal(): null
@@ -124,7 +132,7 @@ class SuggestFormFinisher extends AbstractFinisher
         $speaker = $this->getSpeaker($data, $storagePid);
         $session->addSpeaker($speaker);
 
-        $this->eventDispatcher->dispatch(new BeforeSuggestionIsPersistedEvent($session, $speaker, $data));
+        $this->getEventDispatcher()->dispatch(new BeforeSuggestionIsPersistedEvent($session, $speaker, $data));
 
         return $session;
     }
